@@ -121,6 +121,131 @@ namespace HighwayToDone
             return a.Deadline < b.Deadline;
         }
 
+        // Letar efter ett ord i titeln och anteckningen
+        public List<TodoTask> Search(string word)
+        {
+            List<TodoTask> result = new List<TodoTask>();
+            string searchWord = word.ToLower();
+
+            foreach (TodoTask task in tasks)
+            {
+                if (task.Title.ToLower().Contains(searchWord) || task.Note.ToLower().Contains(searchWord))
+                {
+                    result.Add(task);
+                }
+            }
+
+            return result;
+        }
+
+        // Uppgifter som är kvar i en viss kategori
+        public List<TodoTask> FilterByCategory(Category category)
+        {
+            List<TodoTask> result = new List<TodoTask>();
+
+            foreach (TodoTask task in tasks)
+            {
+                if (!task.IsDone && task.Category == category)
+                {
+                    result.Add(task);
+                }
+            }
+
+            return result;
+        }
+
+        // Ändrar en uppgift, false om numret inte finns
+        public bool UpdateTask(int id, string title, Priority priority, Category category, string note, DateTime? deadline)
+        {
+            TodoTask? task = FindTask(id);
+            if (task == null)
+            {
+                return false;
+            }
+
+            task.Title = title;
+            task.Priority = priority;
+            task.Category = category;
+            task.Note = note;
+            task.Deadline = deadline;
+            return true;
+        }
+
+        // Uppgifter som går ut inom 7 dagar, försenade är också med
+        public List<TodoTask> GetTasksDueSoon()
+        {
+            List<TodoTask> result = new List<TodoTask>();
+            DateTime lastDay = DateTime.Today.AddDays(7);
+
+            // SortByDeadline ger bara de som är kvar, närmaste datum först
+            foreach (TodoTask task in SortByDeadline())
+            {
+                if (task.Deadline != null && task.Deadline <= lastDay)
+                {
+                    result.Add(task);
+                }
+            }
+
+            return result;
+        }
+
+        // Alla uppgifter till en spelning, även de som är klara
+        public List<TodoTask> GetTasksForGig(int gigId)
+        {
+            List<TodoTask> result = new List<TodoTask>();
+
+            foreach (TodoTask task in tasks)
+            {
+                if (task.GigId == gigId)
+                {
+                    result.Add(task);
+                }
+            }
+
+            return result;
+        }
+
+        // En spelning är planerad när den har uppgifter och alla är klara
+        public bool IsGigPlanned(int gigId)
+        {
+            List<TodoTask> gigTasks = GetTasksForGig(gigId);
+
+            foreach (TodoTask task in gigTasks)
+            {
+                if (!task.IsDone)
+                {
+                    return false;
+                }
+            }
+
+            return gigTasks.Count > 0;
+        }
+
+        // Tar bort kopplingen när en spelning tas bort, uppgifterna är kvar
+        public void RemoveGigFromTasks(int gigId)
+        {
+            foreach (TodoTask task in GetTasksForGig(gigId))
+            {
+                task.GigId = 0;
+            }
+        }
+
+        // Räknar ihop priset på spelningar som har minst en uppgift
+        public decimal GetTotalPrice(List<Gig> gigs)
+        {
+            decimal total = 0;
+
+            foreach (Gig gig in gigs)
+            {
+                if (GetTasksForGig(gig.Id).Count > 0)
+                {
+                    total += gig.Price;
+                }
+            }
+
+            return total;
+        }
+
         // Högsta numret plus ett
         private int GetNextId()
         {
