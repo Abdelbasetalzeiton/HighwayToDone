@@ -64,6 +64,49 @@ namespace HighwayToDone
             return result;
         }
 
+        // Letar efter spelningar i en stad
+        public List<Gig> SearchByCity(string city)
+        {
+            List<Gig> result = new List<Gig>();
+            string searchCity = city.ToLower();
+
+            foreach (Gig gig in gigs)
+            {
+                if (gig.City.ToLower() == searchCity)
+                {
+                    result.Add(gig);
+                }
+            }
+
+            return result;
+        }
+
+        // Hittar den närmaste kommande spelningen, null om ingen finns
+        public Gig? FindNextGig()
+        {
+            Gig? nextGig = null;
+
+            foreach (Gig gig in gigs)
+            {
+                // Hoppar över spelningar som redan har varit
+                if (gig.Date >= DateTime.Today)
+                {
+                    if (nextGig == null || gig.Date < nextGig.Date)
+                    {
+                        nextGig = gig;
+                    }
+                }
+            }
+
+            return nextGig;
+        }
+
+        // Räknar dagar kvar till en spelning, 0 om den är idag
+        public int GetDaysLeft(Gig gig)
+        {
+            return (gig.Date - DateTime.Today).Days;
+        }
+
         // Högsta numret plus ett
         private int GetNextId()
         {
