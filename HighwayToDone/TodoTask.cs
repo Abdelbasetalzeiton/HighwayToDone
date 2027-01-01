@@ -23,5 +23,49 @@
         {
             IsDone = true;
         }
+
+        // Skriver ut uppgiften som en rad med raka kolumner
+        public override string ToString()
+        {
+            string date = "inget datum";
+            if (Deadline != null)
+            {
+                date = $"{Deadline:yyyy-MM-dd}";
+            }
+
+            return $"{Id,3}. {Title,-28} {GetPriorityText(),-6} {GetCategoryText(),-8} {date,-12} {Note}";
+        }
+
+        // Prioriteten på svenska
+        public string GetPriorityText()
+        {
+            switch (Priority)
+            {
+                case Priority.High:
+                    return "hög";
+                case Priority.Medium:
+                    return "medel";
+                default:
+                    return "låg";
+            }
+        }
+
+        // Kategorin på svenska
+        public string GetCategoryText()
+        {
+            switch (Category)
+            {
+                case Category.Ticket:
+                    return "biljett";
+                case Category.Travel:
+                    return "resa";
+                case Category.Hotel:
+                    return "hotell";
+                case Category.Work:
+                    return "jobb";
+                default:
+                    return "övrigt";
+            }
+        }
     }
 }
